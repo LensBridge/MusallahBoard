@@ -125,7 +125,11 @@ img { display: block; max-width: 100%; }
   display: grid;
   /* 560 / 72 rather than 520 / 64: room for the larger prayer times and
      ticker text; nothing else about the layout changes. */
-  grid-template-columns: 560px 1fr;
+  /* minmax(0, 1fr), not 1fr: a plain 1fr track grows to fit its widest
+     content, and a top bar that came out too wide (the weather chip on top
+     of the clock and both dates) pushed the whole right column off the edge
+     of the screen. Content that does not fit is now clipped where it is. */
+  grid-template-columns: 560px minmax(0, 1fr);
   grid-template-rows: 96px 1fr 72px;
   grid-template-areas:
     "rail topbar"
@@ -204,8 +208,10 @@ img { display: block; max-width: 100%; }
 .date-strip {
   display: flex;
   align-items: center;
-  gap: 36px;
-  padding: 0 40px;
+  gap: 28px;
+  padding: 0 32px;
+  min-width: 0;
+  overflow: hidden;
   height: 100%;
 }
 .date-block { line-height: 1.15; }
@@ -236,7 +242,7 @@ img { display: block; max-width: 100%; }
 }
 .date-value {
   font-family: var(--f-serif);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--fg);
   letter-spacing: 0.005em;
@@ -244,8 +250,8 @@ img { display: block; max-width: 100%; }
 }
 .date-value.hijri {
   font-family: var(--f-display);
-  letter-spacing: 0.06em;
-  font-size: 27px;
+  letter-spacing: 0.04em;
+  font-size: 25px;
   font-weight: 600;
 }
 .date-divider {
@@ -253,8 +259,8 @@ img { display: block; max-width: 100%; }
 }
 
 .topbar-right {
-  display: flex; align-items: center; gap: 24px;
-  padding: 0 32px;
+  display: flex; align-items: center; gap: 20px;
+  padding: 0 24px 0 28px;
   height: 100%;
   border-left: 1px solid var(--line);
 }
