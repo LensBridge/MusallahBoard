@@ -315,7 +315,7 @@ img { display: block; max-width: 100%; }
   grid-area: rail;
   background: var(--bg);
   border-right: 1px solid var(--line);
-  padding: 36px 36px 28px;
+  padding: 0 36px 28px;
   display: flex; flex-direction: column;
   gap: 24px;
   position: relative;
@@ -329,7 +329,14 @@ img { display: block; max-width: 100%; }
 }
 .rail-brand {
   display: flex; align-items: center; gap: 16px;
-  padding-bottom: 24px;
+  /* Exactly the top bar's height, edge to edge of the rail: the wordmark
+     shares the dates' and clock's centre line, and the two bottom rules are
+     one line across the board. Taller, the wordmark sat lower than the
+     dates beside it, which made the dates look pushed to the top. */
+  flex: none;
+  height: 96px;
+  margin: 0 -36px;
+  padding: 0 36px;
   border-bottom: 1px solid var(--line);
 }
 .rail-brand .brand-name {
