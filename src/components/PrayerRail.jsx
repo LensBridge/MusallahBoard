@@ -39,22 +39,40 @@ export default function PrayerRail({ data, now, showJummah, brothers }) {
         })}
       </div>
 
-      {showJummah && jummahPrayers.length > 0 && (
-        <div className="jummah-card">
-          <div className="jummah-label">Jumuʿah · Friday</div>
-          <div className="jummah-slots">
-            {jummahPrayers.map((j, i) => (
-              <div key={i} className="jummah-slot">
-                <div className="jummah-time">{j.time}</div>
-                <div className="jummah-meta">
-                  <div className="jummah-khatib">{j.khatib}</div>
-                  <div className="jummah-room">{j.room}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {showJummah && jummahPrayers.length > 0 && <JumuahStop slots={jummahPrayers} />}
     </aside>
+  );
+}
+
+
+/**
+ * Jumuʿah as one more stop on the prayer line: its own diamond and name in
+ * the prayers' lettering, and each khutbah a row beneath it on the prayer
+ * grid, khatib where the prayer names are and time where the prayer times
+ * are. A room every khutbah shares is said once, under the name; otherwise
+ * each khatib carries their own.
+ */
+export function JumuahStop({ slots }) {
+  const rooms = [...new Set(slots.map((j) => j.room).filter(Boolean))];
+  const shared = rooms.length === 1 && slots.every((j) => j.room === rooms[0]) ? rooms[0] : '';
+  return (
+    <section className="jumuah" aria-label="Jumuʿah">
+      <div className="jumuah-head">
+        <span className="jumuah-pip" />
+        <span className="jumuah-name">Jumuʿah</span>
+        <span className="jumuah-day">Friday</span>
+        {shared && <span className="jumuah-room">{shared}</span>}
+      </div>
+      {slots.map((j, i) => (
+        <div key={i} className="jumuah-slot">
+          <span className="jumuah-dot" />
+          <span className="jumuah-khatib">
+            {j.khatib}
+            {!shared && j.room && <small>{j.room}</small>}
+          </span>
+          <span className="jumuah-time">{j.time}</span>
+        </div>
+      ))}
+    </section>
   );
 }
