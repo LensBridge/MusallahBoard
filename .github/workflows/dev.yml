@@ -1,0 +1,91 @@
+name: Dev build
+
+# Every push to develop builds a dev board app package (X.Y.Z-dev.N, signed
+# with the dev key) and attaches it to the workflow run as an artifact.
+# Nothing is published: no release and no app-channel.json, so no board picks
+# it up by itself. Download the artifact from the run's page and push it to a
+# test board that trusts the dev key (agent repo README.md, "Development
+# builds"):
+#
+#   mbpush --ssh admin@board musallahboard-app-<version>.mbu
+#
+# Needs the repository secret MB_DEV_SIGNING_KEY (the dev key's base64 seed,
+# the agent repo's `make dev-keygen`). Without it this workflow only tests.
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The agent ref whose mbpack signs the package. Dev builds need an mbpack
+  # that accepts X.Y.Z-dev.N versions, so this follows the agent's develop.
+  MBPACK_AGENT_REF: develop
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    env:
+      MB_DEV_SIGNING_KEY: ${{ secrets.MB_DEV_SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Every tag, so the dev version is above the latest release.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Check signing configuration
+        id: config
+        run: |
+          if [[ -z "$MB_DEV_SIGNING_KEY" ]]; then
+            echo "::notice::Repository secret MB_DEV_SIGNING_KEY is not set, so no dev package was built."
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the agent for mbpack
+        if: steps.config.outputs.sign == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: LensBridge/agent
+          ref: ${{ env.MBPACK_AGENT_REF }}
+          path: .agent
+
+      - uses: actions/setup-go@v5
+        if: steps.config.outputs.sign == 'true'
+        with:
+          go-version-file: .agent/go.mod
+          cache: false
+
+      - name: Build mbpack
+        if: steps.config.outputs.sign == 'true'
+        run: make -C .agent mbpack
+
+      - name: Build and sign the dev package
+        if: steps.config.outputs.sign == 'true'
+        env:
+          MB_AGENT_DIR: .agent
+        run: |
+          npm run package:dev
+          echo "DEV_FILE=$(ls release/dev/*.mbu)" >> "$GITHUB_ENV"
+          echo "DEV_NAME=$(basename release/dev/*.mbu .mbu)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.sign == 'true'
+        with:
+          name: ${{ env.DEV_NAME }}
+          path: ${{ env.DEV_FILE }}
+          if-no-files-found: error
+          retention-days: 30

@@ -11,10 +11,11 @@ const AGENT = process.env.VITE_DEV_AGENT || 'http://127.0.0.1:8080'
 
 // Baked into the bundle as the build's own version (src/version.js). It is the
 // same number scripts/package.sh signs into the app package, so the
-// diagnostics can show which build is really running.
-const { version: APP_VERSION } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
-)
+// diagnostics can show which build is really running. scripts/package-dev.sh
+// sets MB_APP_VERSION to the development version (X.Y.Z-dev.N) it signs.
+const APP_VERSION =
+  process.env.MB_APP_VERSION ||
+  JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
 export default defineConfig({
   plugins: [react()],

@@ -75,6 +75,10 @@ To release, bump `version` in `package.json` (`MAJOR.MINOR.PATCH`), commit, and 
 
 The package is built by the agent repository's `mbpack` (the workflow pins the agent commit in `MBPACK_REF`). Locally, with `mbpack` on your `PATH`, `MB_RELEASE_SIGNING_KEY=<seed> npm run package` writes both files to `release/`. `MB_RELEASE_BASE_URL` changes where `app-channel.json` says the package can be downloaded.
 
+### Dev builds for test boards
+
+`npm run package:dev` builds and signs `release/dev/musallahboard-app-<version>-dev.<time>.mbu` with the dev key, which only test boards trust, without publishing anything; `npm run package:dev -- --push admin@board.local` also installs it over SSH (`--push` alone uses the service port). It uses `mbpack` and `mbpush` from `../agent/build` (or `MB_AGENT_DIR`, or your `PATH`). Every push to `develop` does the same in CI and attaches the package to the workflow run. Setting up the dev key and a test board: the agent repository's README, "Development builds".
+
 ## Epilogue
 
 This README is vastly incomplete due to me focusing on development. Docs and setup instructions will lag behind actual development work for another ~month-ish or so. Rest assured, I do plan on writing high-quality docs from scratch (no AI :P) once the system is in a more stable state. For now, please feel free to open an issue if you have any questions or need help with setup. I will do my best to respond in a timely manner.
